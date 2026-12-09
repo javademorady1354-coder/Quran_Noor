@@ -85,8 +85,9 @@ const surahs = [
 const $=id=>document.getElementById(id);
 const fa=n=>new Intl.NumberFormat("fa-IR").format(n);
 let questions=[],index=0,score=0,answered=false,missed=[];
-function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+function shuffle(a){const out=[...a];for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]];}return out;}
 function buildQuestions(){
+ if(surahs.length!==114||ayahCounts.length!==114||new Set(surahs).size!==114)throw new Error("اطلاعات سوره‌ها کامل یا معتبر نیست.");
  const mode=$("mode").value,amount=Math.min(Number($("amount").value),114);
  const range=$("range").value;
  let low=0,high=113;
@@ -131,17 +132,20 @@ function choose(button,opt){
  [...$("answers").children].forEach(b=>{b.disabled=true;if(b.dataset.answer===q.correct)b.classList.add("correct")});
  if(!ok){button.classList.add("wrong");$("feedback").textContent="پاسخ درست: "+(q.type==="name"?"شماره "+fa(q.i+1):q.type==="ayah"?fa(ayahCounts[q.i])+" آیه":q.correct);$("feedback").className="feedback bad"}
  else{$("feedback").textContent="آفرین! پاسخ درست است."; $("feedback").className="feedback good"}
- $("score").textContent=fa(score);$("percent").textContent=fa(Math.round(score/(index+1)*100))+"٪";
+ $("score").textContent=fa(score);$("percent").textContent=fa(Math.round(score/(index+1)*100))+"٪";$("bar").style.width=((index+1)/questions.length*100)+"%";
  $("next").textContent=index===questions.length-1?"مشاهده نتیجه":"پرسش بعدی";$("next").classList.remove("hidden");
 }
 function finish(){
  $("quiz").classList.add("hidden");$("result").classList.remove("hidden");
- const pct=Math.round(score/questions.length*100);
- try{const old=JSON.parse(localStorage.getItem("qnoor_surah_best")||"null");if(!old||pct>old.percent||(pct===old.percent&&score>old.score)){localStorage.setItem("qnoor_surah_best",JSON.stringify({percent:pct,score,total:questions.length}));}}catch(e){}
- updateBestRecord();
+ const completed=Math.min(questions.length,index+(answered?1:0));
+ const pct=Math.round(score/Math.max(completed,1)*100);
+ if(completed===questions.length){
+  try{const old=JSON.parse(localStorage.getItem("qnoor_surah_best")||"null");if(!old||pct>old.percent||(pct===old.percent&&score>old.score)){localStorage.setItem("qnoor_surah_best",JSON.stringify({percent:pct,score,total:questions.length}));}}catch(e){}
+  updateBestRecord();
+ }
  if(missed.length){const review=document.createElement("div");review.className="panel";review.style.textAlign="right";review.innerHTML="<strong>مرور پاسخ‌های نادرست</strong>";missed.forEach(m=>{const p=document.createElement("p");p.className="muted";p.textContent=m.question+" — پاسخ صحیح: "+m.answer;review.append(p)});$("result").append(review);}
- $("finalScore").textContent=fa(score);$("finalTotal").textContent=fa(questions.length);$("finalPercent").textContent=fa(pct)+"٪";
- $("summary").textContent=pct>=90?"عالی بود! تسلط بسیار خوبی بر نام و شماره سوره‌ها دارید.":pct>=70?"بسیار خوب! با کمی مرور نتیجه بهتری می‌گیرید.":pct>=50?"تلاش خوبی بود؛ مرور نام و ترتیب سوره‌ها کمک‌کننده است.":"این آزمون فرصتی برای یادگیری و مرور دوباره است.";
+ $("finalScore").textContent=fa(score);$("finalTotal").textContent=fa(completed);$("finalPercent").textContent=fa(pct)+"٪";
+ $("summary").textContent=completed<questions.length?"آزمون پیش از پایان متوقف شد؛ از "+fa(completed)+" پرسش پاسخ داده‌اید.":pct>=90?"عالی بود! تسلط بسیار خوبی بر نام و شماره سوره‌ها دارید.":pct>=70?"بسیار خوب! با کمی مرور نتیجه بهتری می‌گیرید.":pct>=50?"تلاش خوبی بود؛ مرور نام و ترتیب سوره‌ها کمک‌کننده است.":"این آزمون فرصتی برای یادگیری و مرور دوباره است.";
 }
 $("start").addEventListener("click",start);
 $("next").addEventListener("click",()=>{index++;if(index>=questions.length)finish();else render()});
