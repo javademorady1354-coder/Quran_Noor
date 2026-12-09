@@ -85,8 +85,9 @@ const surahs = [
 const $=id=>document.getElementById(id);
 const fa=n=>new Intl.NumberFormat("fa-IR").format(n);
 let questions=[],index=0,score=0,answered=false,missed=[];
-function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+function shuffle(a){const out=[...a];for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]];}return out;}
 function buildQuestions(){
+ if(surahs.length!==114||ayahCounts.length!==114||new Set(surahs).size!==114)throw new Error("اطلاعات سوره‌ها کامل یا معتبر نیست.");
  const mode=$("mode").value,amount=Math.min(Number($("amount").value),114);
  const range=$("range").value;
  let low=0,high=113;
@@ -131,7 +132,7 @@ function choose(button,opt){
  [...$("answers").children].forEach(b=>{b.disabled=true;if(b.dataset.answer===q.correct)b.classList.add("correct")});
  if(!ok){button.classList.add("wrong");$("feedback").textContent="پاسخ درست: "+(q.type==="name"?"شماره "+fa(q.i+1):q.type==="ayah"?fa(ayahCounts[q.i])+" آیه":q.correct);$("feedback").className="feedback bad"}
  else{$("feedback").textContent="آفرین! پاسخ درست است."; $("feedback").className="feedback good"}
- $("score").textContent=fa(score);$("percent").textContent=fa(Math.round(score/(index+1)*100))+"٪";
+ $("score").textContent=fa(score);$("percent").textContent=fa(Math.round(score/(index+1)*100))+"٪";$("bar").style.width=((index+1)/questions.length*100)+"%";
  $("next").textContent=index===questions.length-1?"مشاهده نتیجه":"پرسش بعدی";$("next").classList.remove("hidden");
 }
 function finish(){
