@@ -103,7 +103,7 @@ function buildQuestions(){
   return {type,i,correct,options:shuffle([correct,...wrong])};
  });
 }
-function start(){questions=buildQuestions();index=0;score=0;missed=[];$("setup").classList.add("hidden");$("result").classList.add("hidden");$("quiz").classList.remove("hidden");render()}
+function start(){const oldReview=$("result").querySelector(".panel");if(oldReview)oldReview.remove();questions=buildQuestions();index=0;score=0;missed=[];$("setup").classList.add("hidden");$("result").classList.add("hidden");$("quiz").classList.remove("hidden");render()}
 function render(){
  answered=false;const q=questions[index];
  $("score").textContent=fa(score);$("progressText").textContent=fa(index+1)+" / "+fa(questions.length);
