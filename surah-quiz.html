@@ -29,7 +29,8 @@ button{border:0;border-radius:13px;padding:13px 17px;cursor:pointer;font-weight:
 </header>
 <section class="panel" id="setup">
 <div class="row">
-<div class="field"><label for="mode">نوع پرسش</label><select id="mode"><option value="mixed">ترکیبی</option><option value="name">نام سوره ← شماره سوره</option><option value="number">شماره سوره ← نام سوره</option><option value="order">ترتیب سوره‌ها (قبل یا بعد)</option><option value="ayah">تعداد آیات هر سوره</option></select></div>
+<div class="field"><label for="mode">نوع پرسش</label><select id="mode"><option value="mixed">ترکیبی</option><option value="level">بر اساس سطح دشواری</option><option value="name">نام سوره ← شماره سوره</option><option value="number">شماره سوره ← نام سوره</option><option value="order">ترتیب سوره‌ها (قبل یا بعد)</option><option value="ayah">تعداد آیات هر سوره</option></select></div>
+<div class="field"><label for="level">سطح دشواری</label><select id="level"><option value="easy">آسان</option><option value="medium">متوسط</option><option value="hard">پیشرفته</option></select></div>
 <div class="field"><label for="range">محدوده سوره‌ها</label><select id="range"><option value="all">همه سوره‌ها (۱ تا ۱۱۴)</option><option value="1-40">سوره‌های ۱ تا ۴۰</option><option value="41-80">سوره‌های ۴۱ تا ۸۰</option><option value="81-114">سوره‌های ۸۱ تا ۱۱۴</option></select></div>
 <div class="field"><label for="amount">تعداد پرسش</label><select id="amount"><option>10</option><option>20</option><option>30</option><option>50</option><option value="114">۱۱۴</option></select></div>
 </div>
@@ -93,7 +94,9 @@ function buildQuestions(){
  const pool=Array.from({length:high-low+1},(_,k)=>low+k);
  const ids=shuffle(pool).slice(0,Math.min(amount,pool.length));
  return ids.map(i=>{
-  let type=mode==="mixed"?(["name","number","order","ayah"][Math.floor(Math.random()*4)]):mode;
+  const levelTypes={easy:["name","number"],medium:["name","number","order"],hard:["name","number","order","ayah"]};
+  const choices=mode==="level"?levelTypes[$("level").value]:["name","number","order","ayah"];
+  let type=(mode==="mixed"||mode==="level")?choices[Math.floor(Math.random()*choices.length)]:mode;
   if(type==="ayah"){
    const correct=String(ayahCounts[i]);
    const candidates=shuffle(ayahCounts.filter((v,j)=>j!==i && v!==ayahCounts[i])).slice(0,3).map(String);
