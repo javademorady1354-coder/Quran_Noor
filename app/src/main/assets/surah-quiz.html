@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<title>آزمون سوره‌های قرآن | نور هدایت</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#151f31;--panel2:#1d2a40;--gold:#e5bd63;--gold2:#f5dc9a;--text:#f4f1e8;--muted:#aab5c5;--green:#55c79a;--red:#f07878}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1b2b42 0,#0b1220 58%);color:var(--text);font-family:Tahoma,"Noto Naskh Arabic",sans-serif;min-height:100vh}
+main{width:min(760px,100%);margin:auto;padding:20px 15px 40px}.top{text-align:center;padding:18px 8px 22px}.mark{width:62px;height:62px;border:1px solid #9c7d3e;border-radius:20px;display:grid;place-items:center;margin:0 auto 12px;color:var(--gold2);font-size:30px;background:#1a2638}.eyebrow{color:var(--gold);font-size:12px;letter-spacing:1px}.top h1{font-size:clamp(23px,5vw,32px);margin:9px 0}.top p{color:var(--muted);font-size:14px;line-height:1.9;margin:0}
+.panel{background:linear-gradient(145deg,#19263a,#121c2d);border:1px solid #34445b;border-radius:22px;padding:18px;margin:14px 0;box-shadow:0 12px 30px #0003}
+.row{display:flex;gap:10px;flex-wrap:wrap}.field{flex:1;min-width:145px}label{display:block;color:var(--muted);font-size:13px;margin:0 0 8px}
+select,button{font:inherit}select{width:100%;padding:13px;border-radius:12px;border:1px solid #46566d;background:#0f1929;color:var(--text);outline:none}
+button{border:0;border-radius:13px;padding:13px 17px;cursor:pointer;font-weight:bold;transition:.15s}button:active{transform:scale(.98)}.primary{background:linear-gradient(135deg,#f1d58e,#c89d46);color:#18202d}.secondary{background:#293951;color:var(--text);border:1px solid #46566d}.wide{width:100%;margin-top:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0}.stat{background:#0e1929;border:1px solid #2d3d53;border-radius:14px;padding:12px;text-align:center}.stat strong{display:block;color:var(--gold2);font-size:21px}.stat span{font-size:11px;color:var(--muted)}
+.progress{height:7px;background:#2a384d;border-radius:99px;overflow:hidden;margin:14px 0}.progress>div{height:100%;width:0;background:linear-gradient(90deg,#bd9140,#f4d98e);transition:width .25s}
+.question{font-size:20px;line-height:1.9;text-align:center;margin:18px 0 20px}.qnum{color:var(--gold);font-size:12px;text-align:center}.answers{display:grid;grid-template-columns:1fr 1fr;gap:10px}.answer{background:#202e43;color:var(--text);border:1px solid #40516a;min-height:58px;line-height:1.6}.answer:hover:not(:disabled){border-color:var(--gold)}.answer.correct{background:#123d32;border-color:var(--green)}.answer.wrong{background:#49272d;border-color:var(--red)}.answer:disabled{cursor:default;opacity:1}
+.feedback{min-height:28px;text-align:center;margin:13px 0 0;font-size:14px}.good{color:var(--green)}.bad{color:var(--red)}.hidden{display:none!important}.end{text-align:center}.end h2{color:var(--gold2)}.muted{color:var(--muted);font-size:13px;line-height:1.8}.foot{text-align:center;color:#8390a3;font-size:11px;margin-top:24px}
+@media(max-width:420px){main{padding:12px}.panel{padding:14px}.answers{grid-template-columns:1fr}.question{font-size:18px}}
+</style>
+</head>
+<body>
+<main>
+<header class="top">
+<div class="mark">۞</div><div class="eyebrow">قرآن کریم · نور هدایت</div>
+<h1>آزمون سوره‌های قرآن</h1>
+<p>دانسته‌های قرآنی خود را درباره نام و شماره سوره‌ها بسنجید.<br>کاملاً آفلاین و مناسب تلفن همراه</p>
+</header>
+<section class="panel" id="setup">
+<div class="row">
+<div class="field"><label for="mode">نوع پرسش</label><select id="mode"><option value="mixed">ترکیبی</option><option value="level">بر اساس سطح دشواری</option><option value="name">نام سوره ← شماره سوره</option><option value="number">شماره سوره ← نام سوره</option><option value="order">ترتیب سوره‌ها (قبل یا بعد)</option><option value="ayah">تعداد آیات هر سوره</option></select></div>
+<div class="field"><label for="level">سطح دشواری</label><select id="level"><option value="easy">آسان</option><option value="medium">متوسط</option><option value="hard">پیشرفته</option></select></div>
+<div class="field"><label for="range">محدوده سوره‌ها</label><select id="range"><option value="all">همه سوره‌ها (۱ تا ۱۱۴)</option><option value="1-40">سوره‌های ۱ تا ۴۰</option><option value="41-80">سوره‌های ۴۱ تا ۸۰</option><option value="81-114">سوره‌های ۸۱ تا ۱۱۴</option></select></div>
+<div class="field"><label for="amount">تعداد پرسش</label><select id="amount"><option>10</option><option>20</option><option>30</option><option>50</option><option value="114">۱۱۴</option></select></div>
+</div>
+<div class="muted" id="bestRecord">بهترین رکورد: هنوز ثبت نشده</div>
+<button class="primary wide" id="start">شروع آزمون</button>
+<p class="muted">پرسش‌ها به‌صورت تصادفی انتخاب می‌شوند و در هر نوبت ترتیب گزینه‌ها تغییر می‌کند.</p>
+</section>
+<section class="panel hidden" id="quiz">
+<div class="stats">
+<div class="stat"><strong id="score">۰</strong><span>پاسخ درست</span></div>
+<div class="stat"><strong id="progressText">۱ / ۱۰</strong><span>پرسش</span></div>
+<div class="stat"><strong id="percent">۰٪</strong><span>درصد موفقیت</span></div>
+</div>
+<div class="progress"><div id="bar"></div></div>
+<div class="qnum" id="qnum">پرسش ۱</div>
+<div class="question" id="question"></div>
+<div class="answers" id="answers"></div>
+<div class="feedback" id="feedback" aria-live="polite"></div>
+<button class="primary wide hidden" id="next">پرسش بعدی</button>
+<button class="secondary wide" id="quit">پایان آزمون</button>
+</section>
+<section class="panel end hidden" id="result">
+<div class="mark">۞</div><h2>پایان آزمون</h2>
+<p class="muted" id="summary"></p>
+<div class="stats">
+<div class="stat"><strong id="finalScore">۰</strong><span>پاسخ درست</span></div>
+<div class="stat"><strong id="finalTotal">۱۰</strong><span>کل پرسش‌ها</span></div>
+<div class="stat"><strong id="finalPercent">۰٪</strong><span>درصد موفقیت</span></div>
+</div>
+<button class="primary wide" id="again">آزمون دوباره</button>
+<button class="secondary wide" id="home">بازگشت به تنظیمات</button>
+</section>
+<footer class="foot">تهیه‌شده برای مجموعه قرآن کریم «نور هدایت»</footer>
+</main>
+<script>
+"use strict";
+const ayahCounts = [7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6];
+const surahs = [
+"الفاتحة","البقرة","آل عمران","النساء","المائدة","الأنعام","الأعراف","الأنفال","التوبة","يونس",
+"هود","يوسف","الرعد","إبراهيم","الحجر","النحل","الإسراء","الكهف","مريم","طه",
+"الأنبياء","الحج","المؤمنون","النور","الفرقان","الشعراء","النمل","القصص","العنكبوت","الروم",
+"لقمان","السجدة","الأحزاب","سبأ","فاطر","يس","الصافات","ص","الزمر","غافر",
+"فصلت","الشورى","الزخرف","الدخان","الجاثية","الأحقاف","محمد","الفتح","الحجرات","ق",
+"الذاريات","الطور","النجم","القمر","الرحمن","الواقعة","الحديد","المجادلة","الحشر","الممتحنة",
+"الصف","الجمعة","المنافقون","التغابن","الطلاق","التحريم","الملك","القلم","الحاقة","المعارج",
+"نوح","الجن","المزمل","المدثر","القيامة","الإنسان","المرسلات","النبأ","النازعات","عبس",
+"التكوير","الانفطار","المطففين","الانشقاق","البروج","الطارق","الأعلى","الغاشية","الفجر","البلد",
+"الشمس","الليل","الضحى","الشرح","التين","العلق","القدر","البينة","الزلزلة","العاديات",
+"القارعة","التكاثر","العصر","الهمزة","الفيل","قريش","الماعون","الكوثر","الكافرون","النصر",
+"المسد","الإخلاص","الفلق","الناس"
+];
+const $=id=>document.getElementById(id);
+const fa=n=>new Intl.NumberFormat("fa-IR").format(n);
+let questions=[],index=0,score=0,answered=false,missed=[];
+function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+function buildQuestions(){
+ const mode=$("mode").value,amount=Math.min(Number($("amount").value),114);
+ const range=$("range").value;
+ let low=0,high=113;
+ if(range!=="all"){const parts=range.split("-").map(Number);low=parts[0]-1;high=parts[1]-1;}
+ const pool=Array.from({length:high-low+1},(_,k)=>low+k);
+ const ids=shuffle(pool).slice(0,Math.min(amount,pool.length));
+ return ids.map(i=>{
+  const levelTypes={easy:["name","number"],medium:["name","number","order"],hard:["name","number","order","ayah"]};
+  const choices=mode==="level"?levelTypes[$("level").value]:["name","number","order","ayah"];
+  let type=(mode==="mixed"||mode==="level")?choices[Math.floor(Math.random()*choices.length)]:mode;
+  if(type==="ayah"){
+   const correct=String(ayahCounts[i]);
+   const candidates=shuffle(ayahCounts.filter((v,j)=>j!==i && v!==ayahCounts[i])).slice(0,3).map(String);
+   return {type,i,correct,options:shuffle([correct,...candidates])};
+  }
+  if(type==="order"){
+   const direction=(i===0)?"next":(i===113)?"previous":(Math.random()<.5?"previous":"next");
+   const target=i+(direction==="next"?1:-1);
+   const correct=surahs[target];
+   const wrong=shuffle(Array.from({length:114},(_,j)=>j).filter(j=>j!==target)).slice(0,3).map(j=>surahs[j]);
+   return {type,i,direction,target,correct,options:shuffle([correct,...wrong])};
+  }
+  let correct=type==="name"?String(i+1):surahs[i];
+  let wrong=shuffle(Array.from({length:114},(_,j)=>j).filter(j=>j!==i)).slice(0,3).map(j=>type==="name"?String(j+1):surahs[j]);
+  return {type,i,correct,options:shuffle([correct,...wrong])};
+ });
+}
+function start(){const oldReview=$("result").querySelector(".panel");if(oldReview)oldReview.remove();questions=buildQuestions();index=0;score=0;missed=[];$("setup").classList.add("hidden");$("result").classList.add("hidden");$("quiz").classList.remove("hidden");render()}
+function render(){
+ answered=false;const q=questions[index];
+ $("score").textContent=fa(score);$("progressText").textContent=fa(index+1)+" / "+fa(questions.length);
+ $("percent").textContent=fa(Math.round(score/Math.max(index,1)*100))+"٪";
+ $("bar").style.width=(index/questions.length*100)+"%";
+ $("qnum").textContent="پرسش "+fa(index+1);
+ $("question").textContent=q.type==="name"?"شماره سوره «"+surahs[q.i]+"» کدام است؟":q.type==="number"?"نام سوره شماره "+fa(q.i+1)+" چیست؟":q.type==="ayah"?"سوره «"+surahs[q.i]+"» چند آیه دارد؟":(q.direction==="previous"?"قبل از سوره «"+surahs[q.i]+"» کدام سوره است؟":"بعد از سوره «"+surahs[q.i]+"» کدام سوره می‌آید؟");
+ $("answers").replaceChildren();$("feedback").textContent="";$("next").classList.add("hidden");
+ q.options.forEach(opt=>{const b=document.createElement("button");b.className="answer";b.dataset.answer=opt;b.textContent=q.type==="name"?"سوره "+fa(Number(opt)):q.type==="ayah"?fa(Number(opt))+ " آیه":opt;b.addEventListener("click",()=>choose(b,opt));$("answers").append(b)});
+}
+function choose(button,opt){
+ if(answered)return;answered=true;const q=questions[index];const ok=opt===q.correct;
+ if(ok)score++;else missed.push({question:$("question").textContent,answer:q.type==="name"?"شماره "+fa(q.i+1):q.type==="ayah"?fa(ayahCounts[q.i])+" آیه":q.correct});
+ [...$("answers").children].forEach(b=>{b.disabled=true;if(b.dataset.answer===q.correct)b.classList.add("correct")});
+ if(!ok){button.classList.add("wrong");$("feedback").textContent="پاسخ درست: "+(q.type==="name"?"شماره "+fa(q.i+1):q.type==="ayah"?fa(ayahCounts[q.i])+" آیه":q.correct);$("feedback").className="feedback bad"}
+ else{$("feedback").textContent="آفرین! پاسخ درست است."; $("feedback").className="feedback good"}
+ $("score").textContent=fa(score);$("percent").textContent=fa(Math.round(score/(index+1)*100))+"٪";
+ $("next").textContent=index===questions.length-1?"مشاهده نتیجه":"پرسش بعدی";$("next").classList.remove("hidden");
+}
+function finish(){
+ $("quiz").classList.add("hidden");$("result").classList.remove("hidden");
+ const pct=Math.round(score/questions.length*100);
+ try{const old=JSON.parse(localStorage.getItem("qnoor_surah_best")||"null");if(!old||pct>old.percent||(pct===old.percent&&score>old.score)){localStorage.setItem("qnoor_surah_best",JSON.stringify({percent:pct,score,total:questions.length}));}}catch(e){}
+ updateBestRecord();
+ if(missed.length){const review=document.createElement("div");review.className="panel";review.style.textAlign="right";review.innerHTML="<strong>مرور پاسخ‌های نادرست</strong>";missed.forEach(m=>{const p=document.createElement("p");p.className="muted";p.textContent=m.question+" — پاسخ صحیح: "+m.answer;review.append(p)});$("result").append(review);}
+ $("finalScore").textContent=fa(score);$("finalTotal").textContent=fa(questions.length);$("finalPercent").textContent=fa(pct)+"٪";
+ $("summary").textContent=pct>=90?"عالی بود! تسلط بسیار خوبی بر نام و شماره سوره‌ها دارید.":pct>=70?"بسیار خوب! با کمی مرور نتیجه بهتری می‌گیرید.":pct>=50?"تلاش خوبی بود؛ مرور نام و ترتیب سوره‌ها کمک‌کننده است.":"این آزمون فرصتی برای یادگیری و مرور دوباره است.";
+}
+$("start").addEventListener("click",start);
+$("next").addEventListener("click",()=>{index++;if(index>=questions.length)finish();else render()});
+$("quit").addEventListener("click",finish);$("again").addEventListener("click",start);
+$("home").addEventListener("click",()=>{$("result").classList.add("hidden");$("setup").classList.remove("hidden");const extra=$("result").querySelector(".panel");if(extra)extra.remove()});
+function updateBestRecord(){try{const r=JSON.parse(localStorage.getItem("qnoor_surah_best")||"null");$("bestRecord").textContent=r?"بهترین رکورد: "+fa(r.percent)+"٪ ("+fa(r.score)+" از "+fa(r.total)+")":"بهترین رکورد: هنوز ثبت نشده";}catch(e){$("bestRecord").textContent="رکورد در این مرورگر ذخیره نمی‌شود."}}
+updateBestRecord();
+</script>
+</body></html>
