@@ -29,7 +29,7 @@ button{border:0;border-radius:13px;padding:13px 17px;cursor:pointer;font-weight:
 </header>
 <section class="panel" id="setup">
 <div class="row">
-<div class="field"><label for="mode">نوع پرسش</label><select id="mode"><option value="mixed">ترکیبی</option><option value="name">نام سوره ← شماره سوره</option><option value="number">شماره سوره ← نام سوره</option></select></div>
+<div class="field"><label for="mode">نوع پرسش</label><select id="mode"><option value="mixed">ترکیبی</option><option value="name">نام سوره ← شماره سوره</option><option value="number">شماره سوره ← نام سوره</option><option value="order">ترتیب سوره‌ها (قبل یا بعد)</option></select></div>
 <div class="field"><label for="amount">تعداد پرسش</label><select id="amount"><option>10</option><option>20</option><option>30</option><option>50</option><option value="114">۱۱۴</option></select></div>
 </div>
 <button class="primary wide" id="start">شروع آزمون</button>
@@ -86,7 +86,14 @@ function buildQuestions(){
  const mode=$("mode").value,amount=Math.min(Number($("amount").value),114);
  const ids=shuffle(Array.from({length:114},(_,i)=>i)).slice(0,amount);
  return ids.map(i=>{
-  let type=mode==="mixed"?(Math.random()<.5?"name":"number"):mode;
+  let type=mode==="mixed"?(Math.random()<.34?"name":Math.random()<.5?"number":"order"):mode;
+  if(type==="order"){
+   const direction=(i===0)?"next":(i===113)?"previous":(Math.random()<.5?"previous":"next");
+   const target=i+(direction==="next"?1:-1);
+   const correct=surahs[target];
+   const wrong=shuffle(Array.from({length:114},(_,j)=>j).filter(j=>j!==target)).slice(0,3).map(j=>surahs[j]);
+   return {type,i,direction,target,correct,options:shuffle([correct,...wrong])};
+  }
   let correct=type==="name"?String(i+1):surahs[i];
   let wrong=shuffle(Array.from({length:114},(_,j)=>j).filter(j=>j!==i)).slice(0,3).map(j=>type==="name"?String(j+1):surahs[j]);
   return {type,i,correct,options:shuffle([correct,...wrong])};
@@ -99,7 +106,7 @@ function render(){
  $("percent").textContent=fa(Math.round(score/Math.max(index,1)*100))+"٪";
  $("bar").style.width=(index/questions.length*100)+"%";
  $("qnum").textContent="پرسش "+fa(index+1);
- $("question").textContent=q.type==="name"?"شماره سوره «"+surahs[q.i]+"» کدام است؟":"نام سوره شماره "+fa(q.i+1)+" چیست؟";
+ $("question").textContent=q.type==="name"?"شماره سوره «"+surahs[q.i]+"» کدام است؟":q.type==="number"?"نام سوره شماره "+fa(q.i+1)+" چیست؟":"بعد از سوره «"+surahs[q.i]+"» کدام سوره می‌آید؟";
  $("answers").replaceChildren();$("feedback").textContent="";$("next").classList.add("hidden");
  q.options.forEach(opt=>{const b=document.createElement("button");b.className="answer";b.dataset.answer=opt;b.textContent=q.type==="name"?"سوره "+fa(Number(opt)):opt;b.addEventListener("click",()=>choose(b,opt));$("answers").append(b)});
 }
