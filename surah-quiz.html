@@ -101,12 +101,12 @@ function render(){
  $("qnum").textContent="پرسش "+fa(index+1);
  $("question").textContent=q.type==="name"?"شماره سوره «"+surahs[q.i]+"» کدام است؟":"نام سوره شماره "+fa(q.i+1)+" چیست؟";
  $("answers").replaceChildren();$("feedback").textContent="";$("next").classList.add("hidden");
- q.options.forEach(opt=>{const b=document.createElement("button");b.className="answer";b.textContent=q.type==="name"?"سوره "+fa(Number(opt)):opt;b.addEventListener("click",()=>choose(b,opt));$("answers").append(b)});
+ q.options.forEach(opt=>{const b=document.createElement("button");b.className="answer";b.dataset.answer=opt;b.textContent=q.type==="name"?"سوره "+fa(Number(opt)):opt;b.addEventListener("click",()=>choose(b,opt));$("answers").append(b)});
 }
 function choose(button,opt){
  if(answered)return;answered=true;const q=questions[index];const ok=opt===q.correct;
  if(ok)score++;
- [...$("answers").children].forEach(b=>{b.disabled=true;const raw=q.type==="name"?String(Number(b.textContent.replace(/[^0-9]/g,""))):b.textContent;if(raw===q.correct)b.classList.add("correct")});
+ [...$("answers").children].forEach(b=>{b.disabled=true;if(b.dataset.answer===q.correct)b.classList.add("correct")});
  if(!ok){button.classList.add("wrong");$("feedback").textContent="پاسخ درست: "+(q.type==="name"?"شماره "+fa(q.i+1):q.correct);$("feedback").className="feedback bad"}
  else{$("feedback").textContent="آفرین! پاسخ درست است."; $("feedback").className="feedback good"}
  $("score").textContent=fa(score);$("percent").textContent=fa(Math.round(score/(index+1)*100))+"٪";
