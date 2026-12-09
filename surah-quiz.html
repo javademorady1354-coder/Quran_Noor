@@ -118,7 +118,7 @@ function render(){
  $("percent").textContent=fa(Math.round(score/Math.max(index,1)*100))+"٪";
  $("bar").style.width=(index/questions.length*100)+"%";
  $("qnum").textContent="پرسش "+fa(index+1);
- $("question").textContent=q.type==="name"?"شماره سوره «"+surahs[q.i]+"» کدام است؟":q.type==="number"?"نام سوره شماره "+fa(q.i+1)+" چیست؟":(q.direction==="previous"?"قبل از سوره «"+surahs[q.i]+"» کدام سوره است؟":"بعد از سوره «"+surahs[q.i]+"» کدام سوره می‌آید؟");
+ $("question").textContent=q.type==="name"?"شماره سوره «"+surahs[q.i]+"» کدام است؟":q.type==="number"?"نام سوره شماره "+fa(q.i+1)+" چیست؟":q.type==="ayah"?"سوره «"+surahs[q.i]+"» چند آیه دارد؟":(q.direction==="previous"?"قبل از سوره «"+surahs[q.i]+"» کدام سوره است؟":"بعد از سوره «"+surahs[q.i]+"» کدام سوره می‌آید؟");
  $("answers").replaceChildren();$("feedback").textContent="";$("next").classList.add("hidden");
  q.options.forEach(opt=>{const b=document.createElement("button");b.className="answer";b.dataset.answer=opt;b.textContent=q.type==="name"?"سوره "+fa(Number(opt)):q.type==="ayah"?fa(Number(opt))+ " آیه":opt;b.addEventListener("click",()=>choose(b,opt));$("answers").append(b)});
 }
