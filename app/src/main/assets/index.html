@@ -53,6 +53,7 @@ body.reading-mode>header,body.reading-mode>nav,body.reading-mode>footer{display:
 <button class="home-card" onclick="showTab('search')"><span>⌕</span><b>جست‌وجوی قرآن</b><small>جست‌وجو در آیات</small></button>
 <button class="home-card" onclick="showTab('bookmarks')"><span>☆</span><b>نشانک‌ها</b><small>آیات ذخیره‌شده</small></button>
 <button class="home-card" onclick="location.href='file:///android_asset/surah-quiz.html'"><span>✦</span><b>آزمون سوره‌ها</b><small>تمرین نام، شماره، ترتیب و آیات</small></button>
+<button class="home-card" onclick="showTab('updater');checkForUpdates()"><span>⟳</span><b>بروزرسانی برنامه</b><small>بررسی و دریافت نسخه جدید</small></button>
 <button class="home-card" onclick="showTab('memory');initSurahMemory()"><span>۞</span><b>حافظه قرآنی</b><small>تصویرشناسی سوره‌های ۱ تا ۲۰</small></button>
 </div></section>
 <section id="memory" class="hidden"><button class="section-back" onclick="showTab('home')">← بازگشت به خانه</button><div class="panel"><b>حافظه قرآنی؛ تصویرشناسی سوره‌ها</b><p class="small">به تصویر نگاه کنید و شماره سوره را حدس بزنید.</p><div class="memory-stage"><div id="memoryHero" class="memory-hero" aria-label="تصویر سوره"></div><button class="memory-random primary" type="button" onclick="randomMemorySurah()">🎲 تصویر تصادفی</button></div><div id="memoryCaption" class="memory-caption">برای شروع، تصویر تصادفی را بزنید.</div><div class="memory-answer"><input id="memoryAnswer" type="text" inputmode="numeric" autocomplete="off" placeholder="شماره سوره؟" aria-label="شماره سوره را وارد کنید"><button type="button" onclick="checkMemoryAnswer()">بررسی</button></div><div id="memoryFeedback" class="memory-feedback" aria-live="polite"></div><div class="memory-score"><div class="memory-score-card"><span>پاسخ‌های درست</span><strong id="memoryCorrectCount">۰</strong></div><div class="memory-score-card"><span>پاسخ‌های اشتباه</span><strong id="memoryWrongCount">۰</strong></div><div class="memory-score-card"><span>مجموع تلاش‌ها</span><strong id="memoryTotalCount">۰</strong></div></div><button type="button" class="memory-reset" onclick="resetMemoryScore()">شروع آمار از نو</button></div></section>
@@ -71,6 +72,7 @@ body.reading-mode>header,body.reading-mode>nav,body.reading-mode>footer{display:
 <div class="panel"><b>جست‌وجو در متن عربی قرآن</b><input id="query" placeholder="عبارت عربی را وارد کنید"><button class="primary" onclick="searchQuran()">جست‌وجو</button><div id="searchStatus" class="small"></div><div id="searchResults" class="results"></div></div>
 </section>
 <section id="bookmarks" class="hidden"><button class="section-back" onclick="showTab('home')">← بازگشت به خانه</button><div class="panel"><b>نشانک‌های ذخیره‌شده</b><div id="bookmarkList" class="notice">هنوز نشانکی ذخیره نشده است.</div></div><div class="panel"><b>آخرین محل مطالعه</b><div id="lastRead" class="notice">هنوز مطالعه‌ای ثبت نشده است.</div></div></section>
+<section id="updater" class="hidden"><button class="section-back" onclick="showTab('home')">← بازگشت به خانه</button><div class="panel"><b>بروزرسانی نور هدایت</b><p class="notice">برای بررسی نسخه جدید، اتصال اینترنت لازم است. مطالعه قرآن و امکانات اصلی برنامه پس از نصب همچنان آفلاین هستند.</p><div id="updateStatus" class="notice" role="status" aria-live="polite">برای بررسی، دکمه زیر را بزنید.</div><div class="toolbar"><button class="primary" id="checkUpdateButton" onclick="checkForUpdates()">⟳ بررسی دوباره</button><button id="installUpdateButton" class="hidden" onclick="openUpdateDownload()">دریافت نسخه جدید</button></div><p class="small" id="installedVersion"></p><p class="small">پس از دریافت فایل، آن را باز کنید و نصب به‌روزرسانی را تأیید کنید.</p></div></section>
 <section id="settings" class="hidden"><button class="section-back" onclick="showTab('home')">← بازگشت به خانه</button>
 <div class="panel"><b>تنظیمات ظاهر قرآن</b><label class="small" for="fontFamily">نوع قلم آیات عربی</label><select id="fontFamily" onchange="setFontFamily(this.value)"><option value="Noto Naskh Arabic,serif">نسخ قرآنی</option><option value="Noto Sans Arabic,sans-serif">نسخ ساده</option><option value="Amiri,serif">Amiri (در صورت نصب بودن)</option><option value="serif">سریف سیستم</option><option value="sans-serif">بدون سریف سیستم</option><option value="monospace">تک‌فاصله</option></select><label class="small" for="fontRange">اندازه قلم آیات عربی</label><div class="setting-range"><button onclick="changeFont(-2)">−</button><input id="fontRange" type="range" min="20" max="48" value="29" oninput="setFont(this.value)"><button onclick="changeFont(2)">+</button></div><p class="small">اندازه فعلی: <span id="fontLabel">29</span> پیکسل</p><div class="color-control"><label for="textColor">رنگ خط قرآن</label><input id="textColor" type="color" value="#f4efe4" onchange="setQuranTextColor(this.value)"></div>
 <div class="palette-title">انتخاب سریع رنگ خط قرآن</div><div class="palette">
@@ -175,6 +177,30 @@ function toggleBookmark(s,a){const key=ayahKey(s,a),b=getBookmarks();const i=b.i
 function renderBookmarks(){const b=getBookmarks();$('bookmarkList').innerHTML=b.length?b.map(k=>{const [s,a]=k.split(':').map(Number);return '<div class="bookmark-item"><span>'+data.surahs[s-1].a+' • آیه '+a+'</span><button onclick="openAyah('+s+','+a+')">باز کردن</button></div>'}).join(''):'هنوز نشانکی ذخیره نشده است.';const last=localStorage.getItem('qn_last');if(last){const x=JSON.parse(last);$('lastRead').innerHTML='صفحه '+x.p+' <button onclick="renderPage('+x.p+');showTab(String.fromCharCode(114,101,97,100,101,114))">ادامه مطالعه</button>'}else $('lastRead').textContent='هنوز مطالعه‌ای ثبت نشده است.'}
 function editNote(s,a){const editor=$('note-editor-'+s+'-'+a),field=$('note-input-'+s+'-'+a);if(!editor||!field)return;field.value=localStorage.getItem('qn_note_'+ayahKey(s,a))||'';editor.classList.toggle('hidden');if(!editor.classList.contains('hidden'))field.focus()}function saveNote(s,a){const field=$('note-input-'+s+'-'+a);if(!field)return;const value=field.value.trim(),key='qn_note_'+ayahKey(s,a);if(value)localStorage.setItem(key,value);else localStorage.removeItem(key);const box=$('note-'+s+'-'+a);if(box)box.textContent=value?'یادداشت: '+value:'';cancelNote(s,a)}function cancelNote(s,a){const editor=$('note-editor-'+s+'-'+a);if(editor)editor.classList.add('hidden')}function restoreAyahTools(rows){rows.forEach(({s,a})=>{const value=localStorage.getItem('qn_note_'+ayahKey(s.n,a.n))||'';const note=$('note-'+s.n+'-'+a.n);if(note)note.textContent=value?'یادداشت: '+value:'';const b=$('bookmark-btn-'+s.n+'-'+a.n);if(b){const marked=getBookmarks().includes(ayahKey(s.n,a.n));b.textContent=marked?'★ نشانک‌شده':'☆ نشانک';b.setAttribute('aria-pressed',marked?'true':'false')}})}
 function copyAyah(s,a){const t=data.surahs[s-1].v[a-1].t;if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>alert('متن آیه کپی شد.')).catch(()=>alert(t));else alert(t)}
+
+const UPDATE_MANIFEST_URL='https://raw.githubusercontent.com/javademorady1354-coder/Quran_Noor/main/version.json';
+let latestUpdateUrl='https://github.com/javademorady1354-coder/Quran_Noor/releases/latest';
+function currentAppVersionCode(){try{return window.AndroidApp&&AndroidApp.getVersionCode?Number(AndroidApp.getVersionCode()):4}catch(e){return 4}}
+function updateStatus(message){const el=$('updateStatus');if(el)el.textContent=message}
+async function checkForUpdates(){
+ const btn=$('checkUpdateButton'),install=$('installUpdateButton'),version=$('installedVersion');
+ if(btn){btn.disabled=true;btn.textContent='در حال بررسی...'}
+ if(install)install.classList.add('hidden');
+ const current=currentAppVersionCode();if(version)version.textContent='نسخه نصب‌شده: '+current;
+ updateStatus('در حال اتصال به سرور نسخه‌ها...');
+ try{
+  const response=await fetch(UPDATE_MANIFEST_URL+'?t='+Date.now(),{cache:'no-store'});
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  const info=await response.json();const latest=Number(info.versionCode);
+  if(!Number.isFinite(latest)||!info.versionName||!info.releaseUrl)throw new Error('invalid manifest');
+  latestUpdateUrl=String(info.releaseUrl);
+  if(latest>current){updateStatus('نسخه جدید '+info.versionName+' آماده دریافت است. نسخه فعلی شما '+current+' است.');if(install)install.classList.remove('hidden')}
+  else{updateStatus('برنامه شما به‌روز است. آخرین نسخه منتشرشده '+info.versionName+' است.')}
+ }catch(e){updateStatus('بررسی بروزرسانی انجام نشد. اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.')}
+ finally{if(btn){btn.disabled=false;btn.textContent='⟳ بررسی دوباره'}}
+}
+function openUpdateDownload(){try{if(window.AndroidApp&&AndroidApp.openUpdatePage){AndroidApp.openUpdatePage(latestUpdateUrl);return}}catch(e){}window.open(latestUpdateUrl,'_blank')}
+
 function escapeHtml(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function initResources(){
  const list=extraData&&extraData.translations?extraData.translations:{};
