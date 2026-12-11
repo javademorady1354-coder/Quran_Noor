@@ -114,7 +114,41 @@ body.reading-mode>header,body.reading-mode>nav,body.reading-mode>footer{display:
 <script src="quran-data.js"></script>
 <script src="quran-extra-data.js"></script>
 <script>
-const memoryNames=['الفاتحه','البقره','آل عمران','النساء','المائده','الانعام','الاعراف','الانفال','التوبه','یونس','هود','یوسف','الرعد','ابراهیم','الحجر','النحل','الاسراء','الکهف','مریم','طه'];let memorySheetReady=false,currentMemorySurah=0,memoryAnsweredCorrectly=false;let memoryScore={correct:0,wrong:0};function loadMemoryScore(){try{const saved=JSON.parse(localStorage.getItem('qn_memory_score')||'{}');memoryScore.correct=Math.max(0,Number(saved.correct)||0);memoryScore.wrong=Math.max(0,Number(saved.wrong)||0);}catch(e){memoryScore={correct:0,wrong:0};}renderMemoryScore();}function saveMemoryScore(){try{localStorage.setItem('qn_memory_score',JSON.stringify(memoryScore));}catch(e){}renderMemoryScore();}function renderMemoryScore(){if(!$('memoryCorrectCount'))return;$('memoryCorrectCount').textContent=memoryScore.correct.toLocaleString('fa-IR');$('memoryWrongCount').textContent=memoryScore.wrong.toLocaleString('fa-IR');$('memoryTotalCount').textContent=(memoryScore.correct+memoryScore.wrong).toLocaleString('fa-IR');}function resetMemoryScore(){memoryScore={correct:0,wrong:0};saveMemoryScore();$('memoryFeedback').textContent='آمار بازی از نو شروع شد.';$('memoryFeedback').className='memory-feedback';}function initSurahMemory(){if(!memorySheetReady){const b64=window.surahMemorySheetBase64;if(!b64){$('memoryFeedback').textContent='تصویرها بارگذاری نشدند.';return;}document.getElementById('memory').style.setProperty('--memory-sheet','url("data:image/jpeg;base64,'+b64+'")');memorySheetReady=true;if(!currentMemorySurah)randomMemorySurah();}loadMemoryScore();}function showMemorySurah(n){currentMemorySurah=n;memoryAnsweredCorrectly=false;const row=Math.floor((n-1)/5),col=(n-1)%5;const hero=$('memoryHero');hero.style.backgroundPosition=(col*25)+'% '+(row*100/3)+'%';$('memoryCaption').textContent='تصویر شماره '+n;const input=$('memoryAnswer');input.value='';input.classList.remove('correct','wrong');$('memoryFeedback').textContent='';$('memoryFeedback').className='memory-feedback';}function randomMemorySurah(){if(!memorySheetReady){const b64=window.surahMemorySheetBase64;if(!b64)return;document.getElementById('memory').style.setProperty('--memory-sheet','url("data:image/jpeg;base64,'+b64+'")');memorySheetReady=true;}let n=Math.floor(Math.random()*20)+1;if(n===currentMemorySurah)n=n%20+1;showMemorySurah(n);}function checkMemoryAnswer(){const input=$('memoryAnswer'),raw=input.value.trim().replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));const answer=Number(raw),fb=$('memoryFeedback');input.classList.remove('correct','wrong');if(!raw){fb.textContent='لطفاً شماره سوره را وارد کنید.';fb.className='memory-feedback wrong';return;}if(memoryAnsweredCorrectly){fb.textContent='این سؤال قبلاً درست پاسخ داده شده؛ تصویر تصادفی بعدی را انتخاب کنید.';fb.className='memory-feedback correct';return;}if(answer===currentMemorySurah){input.classList.add('correct');memoryAnsweredCorrectly=true;memoryScore.correct++;saveMemoryScore();fb.textContent='آفرین! پاسخ درست است: سوره '+currentMemorySurah+' ـ '+memoryNames[currentMemorySurah-1];fb.className='memory-feedback correct';}else{input.classList.add('wrong');memoryScore.wrong++;saveMemoryScore();fb.textContent='پاسخ درست نیست. پاسخ صحیح: سوره '+memoryNames[currentMemorySurah-1]+' (شماره '+currentMemorySurah+').';fb.className='memory-feedback wrong';}}
+const memoryNames=['الفاتحه','البقره','آل عمران','النساء','المائده','الانعام','الاعراف','الانفال','التوبه','یونس','هود','یوسف','الرعد','ابراهیم','الحجر','النحل','الاسراء','الکهف','مریم','طه'];let memorySheetReady=false,currentMemorySurah=0,memoryAnsweredCorrectly=false;const memoryTiles=[];let memoryScore={correct:0,wrong:0};function loadMemoryScore(){try{const saved=JSON.parse(localStorage.getItem('qn_memory_score')||'{}');memoryScore.correct=Math.max(0,Number(saved.correct)||0);memoryScore.wrong=Math.max(0,Number(saved.wrong)||0);}catch(e){memoryScore={correct:0,wrong:0};}renderMemoryScore();}function saveMemoryScore(){try{localStorage.setItem('qn_memory_score',JSON.stringify(memoryScore));}catch(e){}renderMemoryScore();}function renderMemoryScore(){if(!$('memoryCorrectCount'))return;$('memoryCorrectCount').textContent=memoryScore.correct.toLocaleString('fa-IR');$('memoryWrongCount').textContent=memoryScore.wrong.toLocaleString('fa-IR');$('memoryTotalCount').textContent=(memoryScore.correct+memoryScore.wrong).toLocaleString('fa-IR');}function resetMemoryScore(){memoryScore={correct:0,wrong:0};saveMemoryScore();$('memoryFeedback').textContent='آمار بازی از نو شروع شد.';$('memoryFeedback').className='memory-feedback';}function prepareMemoryTiles(onReady){
+ if(memoryTiles.length){onReady();return;}
+ const b64=window.surahMemorySheetBase64;
+ if(!b64){$('memoryFeedback').textContent='تصویرها بارگذاری نشدند.';return;}
+ const img=new Image();
+ img.onload=function(){
+  const cellW=img.naturalWidth/5,cellH=img.naturalHeight/4;
+  for(let n=0;n<20;n++){
+   const col=n%5,row=Math.floor(n/5),scale=2;
+   const canvas=document.createElement('canvas');
+   canvas.width=Math.round(cellW*scale);canvas.height=Math.round(cellH*scale);
+   const ctx=canvas.getContext('2d');
+   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+   ctx.drawImage(img,col*cellW,row*cellH,cellW,cellH,0,0,canvas.width,canvas.height);
+   memoryTiles[n]=canvas.toDataURL('image/jpeg',0.96);
+  }
+  memorySheetReady=true;onReady();
+ };
+ img.onerror=function(){$('memoryFeedback').textContent='بارگذاری تصویر با مشکل روبه‌رو شد.';};
+ img.src='data:image/jpeg;base64,'+b64;
+}
+function initSurahMemory(){prepareMemoryTiles(function(){if(!currentMemorySurah)randomMemorySurah();loadMemoryScore();});}
+function showMemorySurah(n){
+ currentMemorySurah=n;memoryAnsweredCorrectly=false;
+ const hero=$('memoryHero');
+ hero.style.backgroundImage='url("'+memoryTiles[n-1]+'")';
+ hero.style.backgroundSize='100% 100%';hero.style.backgroundPosition='center';
+ $('memoryCaption').textContent='تصویر شماره '+n;
+ const input=$('memoryAnswer');input.value='';input.classList.remove('correct','wrong');
+ $('memoryFeedback').textContent='';$('memoryFeedback').className='memory-feedback';
+}
+function randomMemorySurah(){
+ prepareMemoryTiles(function(){let n=Math.floor(Math.random()*20)+1;if(n===currentMemorySurah)n=n%20+1;showMemorySurah(n);});
+}
+function checkMemoryAnswer(){const input=$('memoryAnswer'),raw=input.value.trim().replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));const answer=Number(raw),fb=$('memoryFeedback');input.classList.remove('correct','wrong');if(!raw){fb.textContent='لطفاً شماره سوره را وارد کنید.';fb.className='memory-feedback wrong';return;}if(memoryAnsweredCorrectly){fb.textContent='این سؤال قبلاً درست پاسخ داده شده؛ تصویر تصادفی بعدی را انتخاب کنید.';fb.className='memory-feedback correct';return;}if(answer===currentMemorySurah){input.classList.add('correct');memoryAnsweredCorrectly=true;memoryScore.correct++;saveMemoryScore();fb.textContent='آفرین! پاسخ درست است: سوره '+currentMemorySurah+' ـ '+memoryNames[currentMemorySurah-1];fb.className='memory-feedback correct';}else{input.classList.add('wrong');memoryScore.wrong++;saveMemoryScore();fb.textContent='پاسخ درست نیست. پاسخ صحیح: سوره '+memoryNames[currentMemorySurah-1]+' (شماره '+currentMemorySurah+').';fb.className='memory-feedback wrong';}}
 const data=window.QURAN_DATA;
 let currentPage=1,currentFont=29,currentSurah=1;
 const extraData=window.QURAN_EXTRA_DATA||null;
